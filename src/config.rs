@@ -61,18 +61,31 @@ fn replace_servers_in_yaml(original: &str, new_servers_yaml: &str) -> Result<Str
 
         // Check if this is the start of servers section
         if trimmed.starts_with("servers:") {
-            let servers_indent = line.len() - trimmed.len();
+            let base_indent = line.len() - trimmed.len();
 
-            // Write the new servers section
+            // Add the servers: line with proper indentation
+            result.push_str(&" ".repeat(base_indent));
             result.push_str("servers:\n");
 
-            // Parse new servers and write them
+            // Parse new servers and write them with proper indentation
             for server_line in new_servers_yaml.lines() {
                 if !server_line.trim().is_empty() && !server_line.trim().starts_with("[]") {
-                    // Add proper indentation
-                    if !server_line.starts_with("servers:") {
-                        result.push_str(&" ".repeat(servers_indent));
-                        result.push_str(server_line.trim_start());
+                    // Skip the "servers:" line from the YAML output
+                    if server_line.trim().starts_with("servers:") {
+                        continue;
+                    }
+
+                    // Get the indentation from the generated YAML and replace it with base + proper indent
+                    let server_trimmed = server_line.trim_start();
+                    if server_trimmed.starts_with("- ") {
+                        // List items get base_indent + 2
+                        result.push_str(&" ".repeat(base_indent + 2));
+                        result.push_str(server_trimmed);
+                        result.push('\n');
+                    } else if !server_trimmed.is_empty() {
+                        // Nested fields get base_indent + 4 (inside list item)
+                        result.push_str(&" ".repeat(base_indent + 4));
+                        result.push_str(server_trimmed);
                         result.push('\n');
                     }
                 }
@@ -86,7 +99,7 @@ fn replace_servers_in_yaml(original: &str, new_servers_yaml: &str) -> Result<Str
                 let next_indent = next_line.len() - next_trimmed.len();
 
                 // If we find a line at same or lower indentation level that's not empty, we're done
-                if !next_trimmed.is_empty() && next_indent <= servers_indent && !next_trimmed.starts_with("-") {
+                if !next_trimmed.is_empty() && next_indent <= base_indent && !next_trimmed.starts_with("-") {
                     break;
                 }
 
