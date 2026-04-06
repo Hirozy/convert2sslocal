@@ -14,7 +14,13 @@ pub fn load_config(path: &Path) -> Result<ShadowsocksConfig> {
 
 pub fn save_config(path: &Path, config: &ShadowsocksConfig) -> Result<()> {
     let yaml = serde_yaml::to_string(config)?;
-    std::fs::write(path, yaml)?;
+    // Remove leading --- separator if present
+    let clean_yaml = if yaml.starts_with("---\n") {
+        yaml[4..].to_string()
+    } else {
+        yaml
+    };
+    std::fs::write(path, clean_yaml)?;
     Ok(())
 }
 
@@ -55,6 +61,13 @@ fn replace_servers_in_yaml(original: &str, new_servers_yaml: &str) -> Result<Str
     let mut result = String::new();
     let mut i = 0;
 
+    // Remove leading --- from servers YAML if present
+    let clean_servers_yaml = if new_servers_yaml.starts_with("---\n") {
+        &new_servers_yaml[4..]
+    } else {
+        new_servers_yaml
+    };
+
     while i < lines.len() {
         let line = lines[i];
         let trimmed = line.trim_start();
@@ -68,7 +81,7 @@ fn replace_servers_in_yaml(original: &str, new_servers_yaml: &str) -> Result<Str
             result.push_str("servers:\n");
 
             // Parse new servers and write them with proper indentation
-            for server_line in new_servers_yaml.lines() {
+            for server_line in clean_servers_yaml.lines() {
                 if !server_line.trim().is_empty() && !server_line.trim().starts_with("[]") {
                     // Skip the "servers:" line from the YAML output
                     if server_line.trim().starts_with("servers:") {
