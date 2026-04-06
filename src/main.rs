@@ -33,6 +33,10 @@ struct Args {
     /// Deprecated: Use --input instead. Update existing config file instead of replacing it
     #[structopt(long)]
     update_existing: bool,
+
+    /// Force re-fetch from URL, bypass cache
+    #[structopt(long)]
+    force: bool,
 }
 
 #[tokio::main]
@@ -42,7 +46,7 @@ async fn main() -> anyhow::Result<()> {
     let args = Args::from_args();
 
     println!("Fetching subscription from: {}", args.url);
-    let subscription_data = fetch_subscription(&args.url).await?;
+    let subscription_data = fetch_subscription(&args.url, args.force).await?;
 
     println!("Parsing Clash format...");
     let mut proxies = parse_clash(&subscription_data)?;

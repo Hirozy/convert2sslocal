@@ -9,6 +9,8 @@ Convert Clash proxy subscriptions to Shadowsocks Rust YAML configuration format.
 - Update existing configurations (replace proxy blocks only)
 - Fetch subscriptions from URLs
 - Support for SS and SSR proxy types
+- **Smart caching:** Automatically cache subscriptions to avoid repeated downloads
+- **Force refresh:** Use `--force` flag to bypass cache and re-fetch
 
 ## Installation
 
@@ -60,6 +62,27 @@ convert2sslocal \
   --output config.yaml \
   --filter "^(US|UK|JP)-.*"
 ```
+
+### Smart Caching
+
+Subscriptions are automatically cached to `$HOME/.cache/convert2sslocal/` to avoid repeated downloads. The cache is transparent and automatic:
+
+```bash
+# First run - fetches from network
+convert2sslocal --url https://example.com/clash --output config.yaml
+
+# Second run - uses cached content (instant)
+convert2sslocal --url https://example.com/clash --output config.yaml
+
+# Force re-fetch from network, bypass cache
+convert2sslocal --url https://example.com/clash --output config.yaml --force
+```
+
+**Cache Details:**
+- Location: `~/.cache/convert2sslocal/`
+- Cache key: SHA256 hash of the subscription URL
+- Automatic cleanup: Manual deletion is optional
+- All URLs are cached separately
 
 ### Update Existing Configuration (Legacy)
 
@@ -129,6 +152,7 @@ USAGE:
     convert2sslocal [FLAGS] [OPTIONS] --output <output> --url <url>
 
 FLAGS:
+        --force              Force re-fetch from URL, bypass cache
     -h, --help               Prints help information
         --update-existing    Deprecated: Use --input instead. Update existing config file instead of replacing it
     -V, --version            Prints version information
