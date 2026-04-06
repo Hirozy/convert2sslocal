@@ -1,0 +1,34 @@
+[
+  {
+    "name": "US-Server-1",
+    "type": "ss",
+    "server": "us1.example.com",
+    "port": 8388,
+    "password": "password123",
+    "method": "aes-256-gcm"
+  },
+  {
+    "name": "US-Server-2",
+    "type": "ss",
+    "server": "us2.example.com",
+    "port": 8388,
+    "password": "password124",
+    "method": "aes-256-gcm"
+  },
+  {
+    "name": "UK-Server-1",
+    "type": "ssr",
+    "server": "uk1.example.com",
+    "port": 8389,
+    "password": "password456",
+    "method": "aes-256-cbc"
+  },
+  {
+    "name": "JP-Server-1",
+    "type": "ss",
+    "server": "jp1.example.com",
+    "port": 8388,
+    "password": "password789",
+    "method": "chacha20-poly1305"
+  }
+]

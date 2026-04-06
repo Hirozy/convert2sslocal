@@ -1,0 +1,70 @@
+use structopt::StructOpt;
+use convert2sslocal::{
+    client::fetch_subscription,
+    config::{load_config, save_config, update_proxy_section},
+    converter::convert_to_shadowsocks,
+    filter::filter_proxies,
+    parser::parse_clash,
+};
+use std::path::PathBuf;
+
+#[derive(StructOpt, Debug)]
+#[structopt(
+    name = "convert2sslocal",
+    about = "Convert Clash subscriptions to Shadowsocks Rust format"
+)]
+struct Args {
+    /// Clash subscription URL
+    #[structopt(short, long)]
+    url: String,
+
+    /// Output YAML configuration file path
+    #[structopt(short, long)]
+    output: PathBuf,
+
+    /// Regex pattern to filter proxies by name
+    #[structopt(short, long)]
+    filter: Option<String>,
+
+    /// Update existing config file instead of replacing it
+    #[structopt(long)]
+    update_existing: bool,
+}
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    env_logger::init();
+
+    let args = Args::from_args();
+
+    println!("Fetching subscription from: {}", args.url);
+    let subscription_data = fetch_subscription(&args.url).await?;
+
+    println!("Parsing Clash format...");
+    let mut proxies = parse_clash(&subscription_data)?;
+    println!("Found {} proxies", proxies.len());
+
+    if let Some(pattern) = &args.filter {
+        println!("Filtering proxies with pattern: {}", pattern);
+        proxies = filter_proxies(proxies, pattern)?;
+        println!("Filtered to {} proxies", proxies.len());
+    }
+
+    println!("Converting to Shadowsocks format...");
+    let ss_config = convert_to_shadowsocks(proxies)?;
+
+    println!("Processing configuration file: {}", args.output.display());
+    let mut final_config = if args.update_existing {
+        load_config(&args.output)?
+    } else {
+        Default::default()
+    };
+
+    update_proxy_section(&mut final_config, ss_config.servers);
+
+    println!("Saving configuration to: {}", args.output.display());
+    save_config(&args.output, &final_config)?;
+
+    println!("✓ Successfully converted {} proxies", final_config.servers.len());
+    Ok(())
+}

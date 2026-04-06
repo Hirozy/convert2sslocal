@@ -1,0 +1,21 @@
+servers:
+  - server: us1.example.com
+    server_port: 8388
+    password: password123
+    method: aes-256-gcm
+    remarks: US-Server-1
+  - server: us2.example.com
+    server_port: 8388
+    password: password124
+    method: aes-256-gcm
+    remarks: US-Server-2
+  - server: uk1.example.com
+    server_port: 8389
+    password: password456
+    method: aes-256-cbc
+    remarks: UK-Server-1
+  - server: jp1.example.com
+    server_port: 8388
+    password: password789
+    method: chacha20-poly1305
+    remarks: JP-Server-1

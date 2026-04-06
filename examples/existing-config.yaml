@@ -1,0 +1,18 @@
+# Example existing Shadowsocks configuration that would be updated
+# When using --update-existing flag, only the 'servers' section is replaced
+
+servers:
+  - server: old-server.com
+    server_port: 8388
+    password: oldpass
+    method: aes-256-gcm
+    remarks: Old-Proxy
+
+# These settings are preserved when using --update-existing
+local_port: 1080
+local_address: 127.0.0.1
+timeout: 300
+
+dns:
+  - 8.8.8.8
+  - 8.8.4.4
