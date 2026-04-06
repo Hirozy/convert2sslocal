@@ -12,5 +12,5 @@ pub use client::fetch_subscription;
 pub use parser::parse_clash;
 pub use converter::convert_to_shadowsocks;
 pub use filter::filter_proxies;
-pub use config::{load_config, save_config, update_proxy_section};
+pub use config::{load_config, save_config, update_proxy_section, update_servers_in_file};
 pub use cache::{read_cache, write_cache, get_cache_dir};

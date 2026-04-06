@@ -1,7 +1,7 @@
 use structopt::StructOpt;
 use convert2sslocal::{
     client::fetch_subscription,
-    config::{load_config, save_config, update_proxy_section},
+    config::{load_config, save_config, update_proxy_section, update_servers_in_file},
     converter::convert_to_shadowsocks,
     filter::filter_proxies,
     parser::parse_clash,
@@ -62,21 +62,28 @@ async fn main() -> anyhow::Result<()> {
     let ss_config = convert_to_shadowsocks(proxies)?;
 
     println!("Processing configuration file: {}", args.output.display());
-    let mut final_config = if let Some(input_path) = &args.input {
+
+    // If input file provided, update only servers section while preserving everything else
+    if let Some(input_path) = &args.input {
         println!("Loading base configuration from: {}", input_path.display());
-        load_config(input_path)?
-    } else if args.update_existing && args.output.exists() {
-        println!("Loading existing output configuration: {}", args.output.display());
-        load_config(&args.output)?
+        update_servers_in_file(input_path, &args.output, ss_config.servers.clone())?;
+        println!("Saved configuration to: {}", args.output.display());
+        println!("✓ Successfully updated {} proxies", ss_config.servers.len());
     } else {
-        Default::default()
-    };
+        // Create new config or update existing output file
+        let mut final_config = if args.update_existing && args.output.exists() {
+            println!("Loading existing output configuration: {}", args.output.display());
+            load_config(&args.output)?
+        } else {
+            Default::default()
+        };
 
-    update_proxy_section(&mut final_config, ss_config.servers);
+        update_proxy_section(&mut final_config, ss_config.servers.clone());
 
-    println!("Saving configuration to: {}", args.output.display());
-    save_config(&args.output, &final_config)?;
+        println!("Saving configuration to: {}", args.output.display());
+        save_config(&args.output, &final_config)?;
 
-    println!("✓ Successfully converted {} proxies", final_config.servers.len());
+        println!("✓ Successfully converted {} proxies", final_config.servers.len());
+    }
     Ok(())
 }

@@ -25,6 +25,85 @@ pub fn update_proxy_section(
     existing.servers = new_servers;
 }
 
+/// Update only the servers section in a YAML file while preserving all other content
+pub fn update_servers_in_file(
+    input_path: &Path,
+    output_path: &Path,
+    new_servers: Vec<ShadowsocksServer>,
+) -> Result<()> {
+    let original_content = std::fs::read_to_string(input_path)?;
+
+    // Parse the original config to maintain structure
+    let mut config: ShadowsocksConfig = serde_yaml::from_str(&original_content)?;
+
+    // Update only the servers section
+    config.servers = new_servers;
+
+    // Generate new YAML for servers only
+    let servers_yaml = serde_yaml::to_string(&config.servers)?;
+
+    // Find and replace servers in the original content
+    let updated_content = replace_servers_in_yaml(&original_content, &servers_yaml)?;
+
+    std::fs::write(output_path, updated_content)?;
+    Ok(())
+}
+
+/// Replace the servers section in YAML content while preserving everything else
+fn replace_servers_in_yaml(original: &str, new_servers_yaml: &str) -> Result<String> {
+    let lines: Vec<&str> = original.lines().collect();
+    let mut result = String::new();
+    let mut i = 0;
+
+    while i < lines.len() {
+        let line = lines[i];
+        let trimmed = line.trim_start();
+
+        // Check if this is the start of servers section
+        if trimmed.starts_with("servers:") {
+            let servers_indent = line.len() - trimmed.len();
+
+            // Write the new servers section
+            result.push_str("servers:\n");
+
+            // Parse new servers and write them
+            for server_line in new_servers_yaml.lines() {
+                if !server_line.trim().is_empty() && !server_line.trim().starts_with("[]") {
+                    // Add proper indentation
+                    if !server_line.starts_with("servers:") {
+                        result.push_str(&" ".repeat(servers_indent));
+                        result.push_str(server_line.trim_start());
+                        result.push('\n');
+                    }
+                }
+            }
+
+            // Skip old servers section
+            i += 1;
+            while i < lines.len() {
+                let next_line = lines[i];
+                let next_trimmed = next_line.trim_start();
+                let next_indent = next_line.len() - next_trimmed.len();
+
+                // If we find a line at same or lower indentation level that's not empty, we're done
+                if !next_trimmed.is_empty() && next_indent <= servers_indent && !next_trimmed.starts_with("-") {
+                    break;
+                }
+
+                i += 1;
+            }
+            continue;
+        }
+
+        // Add other lines as-is
+        result.push_str(line);
+        result.push('\n');
+        i += 1;
+    }
+
+    Ok(result)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
