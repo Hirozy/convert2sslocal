@@ -22,11 +22,15 @@ struct Args {
     #[structopt(short, long)]
     output: PathBuf,
 
+    /// Input YAML configuration file to read as base (preserve non-proxy settings)
+    #[structopt(short, long)]
+    input: Option<PathBuf>,
+
     /// Regex pattern to filter proxies by name
     #[structopt(short, long)]
     filter: Option<String>,
 
-    /// Update existing config file instead of replacing it
+    /// Deprecated: Use --input instead. Update existing config file instead of replacing it
     #[structopt(long)]
     update_existing: bool,
 }
@@ -54,7 +58,11 @@ async fn main() -> anyhow::Result<()> {
     let ss_config = convert_to_shadowsocks(proxies)?;
 
     println!("Processing configuration file: {}", args.output.display());
-    let mut final_config = if args.update_existing {
+    let mut final_config = if let Some(input_path) = &args.input {
+        println!("Loading base configuration from: {}", input_path.display());
+        load_config(input_path)?
+    } else if args.update_existing && args.output.exists() {
+        println!("Loading existing output configuration: {}", args.output.display());
         load_config(&args.output)?
     } else {
         Default::default()

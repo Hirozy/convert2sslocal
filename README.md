@@ -29,6 +29,19 @@ convert2sslocal \
   --output config.yaml
 ```
 
+### Preserve Existing Settings (with --input)
+
+Use an existing configuration file as base and replace only the proxy list:
+
+```bash
+convert2sslocal \
+  --url https://example.com/clash-subscription \
+  --input existing-config.yaml \
+  --output config.yaml
+```
+
+This preserves all settings from `existing-config.yaml` (local_port, dns, timeout, etc.) while replacing only the proxy list.
+
 ### Filter Proxies
 
 Include only servers matching a pattern:
@@ -37,6 +50,7 @@ Include only servers matching a pattern:
 # Filter for US servers
 convert2sslocal \
   --url https://example.com/clash-subscription \
+  --input existing-config.yaml \
   --output config.yaml \
   --filter "US|USA"
 
@@ -47,15 +61,22 @@ convert2sslocal \
   --filter "^(US|UK|JP)-.*"
 ```
 
-### Update Existing Configuration
+### Update Existing Configuration (Legacy)
 
-Update proxy list while preserving other settings:
+**Note:** The `--update-existing` flag is deprecated. Use `--input` instead for clearer intent:
 
 ```bash
+# Old way (still supported):
 convert2sslocal \
   --url https://example.com/clash-subscription \
   --output config.yaml \
   --update-existing
+
+# New way (recommended):
+convert2sslocal \
+  --url https://example.com/clash-subscription \
+  --input config.yaml \
+  --output config.yaml
 ```
 
 ## Input Format
@@ -109,11 +130,12 @@ USAGE:
 
 FLAGS:
     -h, --help               Prints help information
-        --update-existing    Update existing config file instead of replacing it
+        --update-existing    Deprecated: Use --input instead. Update existing config file instead of replacing it
     -V, --version            Prints version information
 
 OPTIONS:
     -f, --filter <filter>    Regex pattern to filter proxies by name
+    -i, --input <input>      Input YAML configuration file to read as base (preserve non-proxy settings)
     -o, --output <output>    Output YAML configuration file path
     -u, --url <url>          Clash subscription URL
 ```
@@ -130,26 +152,33 @@ convert2sslocal \
   --output ~/.config/shadowsocks/config.yaml
 ```
 
-### Scenario 2: Update Existing Config
+### Scenario 2: Update Existing Config with Settings Preserved
 
-Keep your local Shadowsocks settings while updating the proxy list:
+Keep your local Shadowsocks settings (ports, DNS, timeouts) while updating only the proxy list:
 
 ```bash
 convert2sslocal \
   --url https://api.service.com/clash-v3 \
-  --output config.yaml \
-  --update-existing
+  --input ~/.config/shadowsocks/config.yaml \
+  --output ~/.config/shadowsocks/config.yaml
 ```
 
-### Scenario 3: Selective Regional Proxies
+This reads the existing `config.yaml`, replaces only the `servers` section with new proxies, and writes it back while preserving:
+- `local_port` and `local_address`
+- DNS settings
+- Timeout configuration
+- Any other custom settings
 
-Import only specific regions:
+### Scenario 3: Selective Regional Proxies with Preserved Settings
+
+Import only specific regions while keeping existing configuration:
 
 ```bash
-# Import only Asian servers
+# Import only Asian servers, preserve existing settings
 convert2sslocal \
   --url https://api.service.com/clash-v3 \
-  --output asia.yaml \
+  --input current-config.yaml \
+  --output current-config.yaml \
   --filter "SG|HK|TW|JP|KR"
 ```
 
