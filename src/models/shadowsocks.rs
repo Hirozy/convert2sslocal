@@ -11,7 +11,7 @@ pub struct ShadowsocksConfig {
     #[serde(default)]
     pub timeout: Option<u64>,
     #[serde(default)]
-    pub dns: Option<Vec<String>>,
+    pub dns: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

@@ -12,7 +12,4 @@ servers:
 local_port: 1080
 local_address: 127.0.0.1
 timeout: 300
-
-dns:
-  - 8.8.8.8
-  - 8.8.4.4
+dns: 8.8.8.8,8.8.4.4

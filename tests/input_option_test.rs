@@ -24,10 +24,7 @@ fn test_input_option_preserves_settings() {
 local_port: 1080
 local_address: 127.0.0.1
 timeout: 300
-
-dns:
-  - 8.8.8.8
-  - 8.8.4.4
+dns: 8.8.8.8,8.8.4.4
 "#;
     fs::write(&input_path, input_content).unwrap();
 
@@ -70,13 +67,14 @@ dns:
     assert!(output_content.contains("uk1.example.com"), "Should have new UK server");
     assert!(!output_content.contains("old-server.com"), "Should not have old server");
 
+    println!("Output config:\n{}", output_content);
+
     // Check that original settings are preserved
     assert!(output_content.contains("local_port: 1080"), "Should preserve local_port");
     assert!(output_content.contains("local_address: 127.0.0.1"), "Should preserve local_address");
     assert!(output_content.contains("timeout: 300"), "Should preserve timeout");
-    assert!(output_content.contains("8.8.8.8"), "Should preserve DNS settings");
-
-    println!("Output config:\n{}", output_content);
+    assert!(output_content.contains("dns:"), "Should preserve DNS");
+    assert!(output_content.contains("8.8.8.8"), "Should preserve DNS value");
 }
 
 #[test]
@@ -152,9 +150,7 @@ fn test_output_replaces_only_proxy_section() {
 local_port: 9090
 local_address: 0.0.0.0
 timeout: 600
-dns:
-  - 1.1.1.1
-  - 1.0.0.1
+dns: 1.1.1.1,1.0.0.1
 "#;
     fs::write(&input_path, input_content).unwrap();
 
@@ -184,5 +180,6 @@ dns:
     assert!(output_content.contains("local_port: 9090"), "Should preserve local_port");
     assert!(output_content.contains("local_address: 0.0.0.0"), "Should preserve local_address");
     assert!(output_content.contains("timeout: 600"), "Should preserve timeout");
-    assert!(output_content.contains("1.1.1.1"), "Should preserve DNS");
+    assert!(output_content.contains("dns:"), "Should preserve DNS");
+    assert!(output_content.contains("1.1.1.1"), "Should preserve DNS value");
 }
