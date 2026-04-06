@@ -1,4 +1,4 @@
-use structopt::StructOpt;
+use clap::Parser;
 use convert2sslocal::{
     client::fetch_subscription,
     config::{load_config, save_config, update_proxy_section, update_servers_in_file},
@@ -8,34 +8,35 @@ use convert2sslocal::{
 };
 use std::path::PathBuf;
 
-#[derive(StructOpt, Debug)]
-#[structopt(
+#[derive(Parser, Debug)]
+#[command(
     name = "convert2sslocal",
-    about = "Convert Clash subscriptions to Shadowsocks Rust format"
+    about = "Convert Clash subscriptions to Shadowsocks Rust format",
+    version
 )]
 struct Args {
     /// Clash subscription URL
-    #[structopt(short, long)]
+    #[arg(short, long)]
     url: String,
 
     /// Output YAML configuration file path
-    #[structopt(short, long)]
+    #[arg(short, long)]
     output: PathBuf,
 
     /// Input YAML configuration file to read as base (preserve non-proxy settings)
-    #[structopt(short, long)]
+    #[arg(short, long)]
     input: Option<PathBuf>,
 
     /// Regex pattern to filter proxies by name
-    #[structopt(short, long)]
+    #[arg(short, long)]
     filter: Option<String>,
 
     /// Deprecated: Use --input instead. Update existing config file instead of replacing it
-    #[structopt(long)]
+    #[arg(long)]
     update_existing: bool,
 
     /// Force re-fetch from URL, bypass cache
-    #[structopt(long)]
+    #[arg(long)]
     force: bool,
 }
 
@@ -43,7 +44,7 @@ struct Args {
 async fn main() -> anyhow::Result<()> {
     env_logger::init();
 
-    let args = Args::from_args();
+    let args = Args::parse();
 
     println!("Fetching subscription from: {}", args.url);
     let subscription_data = fetch_subscription(&args.url, args.force).await?;
